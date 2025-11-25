@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # Serviço da API de Recomendação
+  recommendation-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: recommendation-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Serviço de banco de dados (opcional - para versão futura)
+  # database:
+  #   image: mysql:8.0
+  #   container_name: recommendation-db
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: root
+  #     MYSQL_DATABASE: recommendations
+  #   ports:
+  #     - "3306:3306"
+  #   volumes:
+  #     - db_data:/var/lib/mysql
+  #   restart: unless-stopped
+
+volumes:
+  # db_data:
+  #   driver: local
+
+networks:
+  default:
+    name: recommendation-network
+    driver: bridge
